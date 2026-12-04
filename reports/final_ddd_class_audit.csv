@@ -1,0 +1,16 @@
+task,fold,split,label_column,observed_classes,class_count,status
+DDD,1,train,target,"['0', '1']",2,PASS
+DDD,1,validation,target,"['0', '1']",2,PASS
+DDD,1,test,target,"['0', '1']",2,PASS
+DDD,2,train,target,"['0', '1']",2,PASS
+DDD,2,validation,target,"['0', '1']",2,PASS
+DDD,2,test,target,"['0', '1']",2,PASS
+DDD,3,train,target,"['0', '1']",2,PASS
+DDD,3,validation,target,"['0', '1']",2,PASS
+DDD,3,test,target,"['0', '1']",2,PASS
+DDD,4,train,target,"['0', '1']",2,PASS
+DDD,4,validation,target,"['0', '1']",2,PASS
+DDD,4,test,target,"['0', '1']",2,PASS
+DDD,5,train,target,"['0', '1']",2,PASS
+DDD,5,validation,target,"['0', '1']",2,PASS
+DDD,5,test,target,"['0', '1']",2,PASS

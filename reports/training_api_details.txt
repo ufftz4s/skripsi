@@ -1,0 +1,342 @@
+
+===========================================================================
+FUNCTION: train_one_epoch
+===========================================================================
+SIGNATURE: (model, loader, optimizer, scaler, task)
+
+SOURCE CODE:
+def train_one_epoch(
+    model,
+    loader,
+    optimizer,
+    scaler,
+    task
+):
+
+    model.train()
+
+    total_loss = 0.0
+    total_samples = 0
+
+    for batch_index, batch in enumerate(loader):
+
+        images, targets, subjects = batch
+
+        images = images.to(
+            DEVICE,
+            non_blocking=True
+        )
+
+        targets = targets.to(
+            DEVICE,
+            non_blocking=True
+        )
+
+        # ----------------------------------------
+        # Persiapan target
+        # ----------------------------------------
+
+        if task == "DDD":
+
+            targets = targets.long()
+
+        elif task == "CMDP":
+
+            # Dataset menyimpan target dalam cm.
+            # Training menggunakan target feet.
+            targets = targets.float() / CM_PER_FOOT
+
+        optimizer.zero_grad(
+            set_to_none=True
+        )
+
+        # ----------------------------------------
+        # Forward pass
+        # ----------------------------------------
+
+        with torch.autocast(
+            device_type=DEVICE.type,
+            dtype=torch.float16,
+            enabled=USE_AMP
+        ):
+
+            outputs = model(images)
+
+            if task == "DDD":
+
+                loss = classification_criterion(
+                    outputs,
+                    targets
+                )
+
+            else:
+
+                loss = regression_criterion(
+                    outputs.float(),
+                    targets
+                )
+
+        if not torch.isfinite(loss):
+
+            raise RuntimeError(
+                f"Loss tidak valid pada batch {batch_index}."
+            )
+
+        # ----------------------------------------
+        # Backpropagation
+        # ----------------------------------------
+
+        scaler.scale(loss).backward()
+
+        scaler.unscale_(optimizer)
+
+        torch.nn.utils.clip_grad_norm_(
+            model.parameters(),
+            max_norm=1.0
+        )
+
+        scaler.step(optimizer)
+        scaler.update()
+
+        batch_size = images.size(0)
+
+        total_loss += loss.item() * batch_size
+        total_samples += batch_size
+
+        if (batch_index + 1) % 100 == 0:
+
+            print(
+                f"Batch {batch_index + 1}/{len(loader)} "
+                f"| Loss: {loss.item():.5f}"
+            )
+
+    average_loss = total_loss / total_samples
+
+    return average_loss
+
+
+===========================================================================
+FUNCTION: evaluate_model
+===========================================================================
+SIGNATURE: (model, loader)
+
+SOURCE CODE:
+@torch.inference_mode()
+def evaluate_model(model, loader):
+
+    model.eval()
+
+    total_loss = 0.0
+    total_samples = 0
+
+    y_true = []
+    y_pred = []
+    y_prob = []
+
+    for images, targets, subjects in loader:
+
+        images = images.to(DEVICE, non_blocking=True)
+        targets = targets.to(DEVICE, non_blocking=True).long()
+
+        with torch.autocast(
+            device_type=DEVICE.type,
+            dtype=torch.float16,
+            enabled=USE_AMP
+        ):
+
+            outputs = model(images)
+            loss = criterion(outputs, targets)
+
+        probabilities = torch.softmax(
+            outputs.float(),
+            dim=1
+        )
+
+        predictions = probabilities.argmax(dim=1)
+
+        batch_size = targets.size(0)
+
+        total_loss += loss.item() * batch_size
+        total_samples += batch_size
+
+        y_true.extend(targets.cpu().numpy())
+        y_pred.extend(predictions.cpu().numpy())
+        y_prob.extend(probabilities[:, 1].cpu().numpy())
+
+    metrics = {
+        "val_loss": total_loss / total_samples,
+        "accuracy": accuracy_score(y_true, y_pred),
+        "precision": precision_score(
+            y_true, y_pred, zero_division=0
+        ),
+        "recall": recall_score(
+            y_true, y_pred, zero_division=0
+        ),
+        "macro_f1": f1_score(
+            y_true,
+            y_pred,
+            average="macro",
+            zero_division=0
+        ),
+        "roc_auc": roc_auc_score(y_true, y_prob)
+    }
+
+    return metrics
+
+
+===========================================================================
+FUNCTION: build_model
+===========================================================================
+SIGNATURE: (task, variant)
+
+SOURCE CODE:
+def build_model(task, variant):
+
+    model = MobileNetV3SmallECA(
+        task=task,
+        variant=variant,
+        pretrained_state=pretrained_state
+    )
+
+    return model
+
+
+===========================================================================
+BATCH: DDD | train
+===========================================================================
+batch_size: 32 | num_workers: 0 | dataset_size: 25893
+batch: list | length=3
+  [0]: Tensor | shape=(32, 3, 224, 224) | dtype=torch.float32 | device=cpu
+  [0] sample: [1.1357992887496948, 1.1357992887496948, 1.1357992887496948, 1.1357992887496948, 1.1357992887496948]
+  [1]: Tensor | shape=(32,) | dtype=torch.int64 | device=cpu
+  [1] sample: [1, 1, 0, 1, 1]
+  [2]: tuple | length=32
+    [0]: str | ZB
+    [1]: str | ZC
+    [2]: str | ZC
+    [3]: str | ZA
+    [4]: str | S
+    [5]: str | ZC
+    [6]: str | N
+    [7]: str | ZA
+    [8]: str | Q
+    [9]: str | X
+    [10]: str | ZB
+    [11]: str | T
+    [12]: str | L
+    [13]: str | U
+    [14]: str | ZA
+    [15]: str | G
+    [16]: str | F
+    [17]: str | X
+    [18]: str | L
+    [19]: str | X
+    [20]: str | R
+    [21]: str | ZA
+    [22]: str | S
+    [23]: str | B
+    [24]: str | S
+    [25]: str | N
+    [26]: str | ZC
+    [27]: str | ZC
+    [28]: str | ZB
+    [29]: str | G
+    [30]: str | ZB
+    [31]: str | B
+
+===========================================================================
+BATCH: DDD | validation
+===========================================================================
+batch_size: 32 | num_workers: 0 | dataset_size: 7073
+batch: list | length=3
+  [0]: Tensor | shape=(32, 3, 224, 224) | dtype=torch.float32 | device=cpu
+  [0] sample: [-1.2274168729782104, -1.2616662979125977, -1.2959158420562744, -1.3130406141281128, -1.2616662979125977]
+  [1]: Tensor | shape=(32,) | dtype=torch.int64 | device=cpu
+  [1] sample: [1, 1, 1, 1, 1]
+  [2]: tuple | length=32
+    [0]: str | I
+    [1]: str | I
+    [2]: str | I
+    [3]: str | I
+    [4]: str | I
+    [5]: str | I
+    [6]: str | I
+    [7]: str | I
+    [8]: str | I
+    [9]: str | I
+    [10]: str | I
+    [11]: str | I
+    [12]: str | I
+    [13]: str | I
+    [14]: str | I
+    [15]: str | I
+    [16]: str | I
+    [17]: str | I
+    [18]: str | I
+    [19]: str | I
+    [20]: str | I
+    [21]: str | I
+    [22]: str | I
+    [23]: str | I
+    [24]: str | I
+    [25]: str | I
+    [26]: str | I
+    [27]: str | I
+    [28]: str | I
+    [29]: str | I
+    [30]: str | I
+    [31]: str | I
+
+===========================================================================
+BATCH: CMDP | train
+===========================================================================
+batch_size: 16 | num_workers: 0 | dataset_size: 224
+batch: list | length=3
+  [0]: Tensor | shape=(16, 3, 224, 224) | dtype=torch.float32 | device=cpu
+  [0] sample: [-2.1179039478302, -2.1179039478302, -2.1179039478302, -2.1179039478302, -2.1179039478302]
+  [1]: Tensor | shape=(16, 1) | dtype=torch.float32 | device=cpu
+  [1] sample: [121.91999816894531, 60.959999084472656, 60.959999084472656, 182.8800048828125, 91.44000244140625]
+  [2]: tuple | length=16
+    [0]: str | 23UG-060329
+    [1]: str | VND0-060329
+    [2]: str | J6XX-060208
+    [3]: str | 62RT-060329
+    [4]: str | 5ZAZ-060208
+    [5]: str | VIMC-050615
+    [6]: str | QQXY-060329
+    [7]: str | 3XKB-060208
+    [8]: str | VIMC-050615
+    [9]: str | 73MC-050615
+    [10]: str | QQXY-060329
+    [11]: str | KKMI-060329
+    [12]: str | RXZN-060208
+    [13]: str | K5AT-050611
+    [14]: str | VIMC-050615
+    [15]: str | KKMI-060329
+
+===========================================================================
+BATCH: CMDP | validation
+===========================================================================
+batch_size: 16 | num_workers: 0 | dataset_size: 56
+batch: list | length=3
+  [0]: Tensor | shape=(16, 3, 224, 224) | dtype=torch.float32 | device=cpu
+  [0] sample: [-2.1179039478302, -2.1179039478302, -2.1179039478302, -2.1179039478302, -2.1179039478302]
+  [1]: Tensor | shape=(16, 1) | dtype=torch.float32 | device=cpu
+  [1] sample: [365.760009765625, 487.67999267578125, 60.959999084472656, 91.44000244140625, 121.91999816894531]
+  [2]: tuple | length=16
+    [0]: str | 7IVG-060208
+    [1]: str | 7IVG-060208
+    [2]: str | 7IVG-060208
+    [3]: str | 7IVG-060208
+    [4]: str | 7IVG-060208
+    [5]: str | 7IVG-060208
+    [6]: str | 7IVG-060208
+    [7]: str | 92RT-050419
+    [8]: str | 92RT-050419
+    [9]: str | 92RT-050419
+    [10]: str | 92RT-050419
+    [11]: str | 92RT-050419
+    [12]: str | 92RT-050419
+    [13]: str | 92RT-050419
+    [14]: str | B4IY-050419
+    [15]: str | B4IY-050419

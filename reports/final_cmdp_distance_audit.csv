@@ -1,0 +1,16 @@
+task,fold,split,observed_distances,missing_distances,status
+CMDP,1,train,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,1,validation,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,1,test,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,2,train,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,2,validation,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,2,test,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,3,train,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,3,validation,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,3,test,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,4,train,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,4,validation,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,4,test,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,5,train,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,5,validation,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS
+CMDP,5,test,"[np.int64(2), np.int64(3), np.int64(4), np.int64(6), np.int64(8), np.int64(12), np.int64(16)]",[],PASS

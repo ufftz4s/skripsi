@@ -1,0 +1,1 @@
+experiment_id,dataset,architecture,eca_position,fold,random_seed,image_size,batch_size,learning_rate,optimizer,loss_function,epochs,validation_metric,test_metric,inference_time,model_size,status,notes

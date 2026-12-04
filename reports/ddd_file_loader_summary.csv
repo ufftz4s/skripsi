@@ -1,0 +1,6 @@
+fold,train_images,validation_images,test_images,train_subjects,validation_subjects,test_subjects,validation_seed,subject_overlap
+1,25893,7073,8827,19,4,5,42,0
+2,26034,7326,8433,19,4,5,42,0
+3,26658,6957,8178,16,5,7,42,0
+4,26954,5982,8857,17,4,7,42,0
+5,28436,5859,7498,20,4,4,42,0

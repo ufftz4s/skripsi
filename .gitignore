@@ -1,0 +1,15 @@
+# Virtual environment (contains >100MB CUDA/PyTorch DLLs)
+.venv/
+__pycache__/
+*.py[cod]
+
+# Raw datasets (>100MB ZIPs rejected by GitHub)
+dataset/
+
+# Temporary extracted dataset images and temp files
+scratch/DDD_extracted/
+scratch/temp/
+scratch/ddd_list.txt
+
+# Jupyter checkpoints
+.ipynb_checkpoints/

@@ -1,0 +1,3 @@
+split,images,subjects,accuracy,macro_f1,roc_auc
+Train Full,25893,19,1.0,1.0,1.0
+Validation Full,7073,4,0.4107168104057684,0.3892176752357748,0.4066252592985673

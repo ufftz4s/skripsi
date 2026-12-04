@@ -1,0 +1,11 @@
+task,fold,train_val_overlap,train_test_overlap,validation_test_overlap,total_overlap
+CMDP,1,0,0,0,0
+CMDP,2,0,0,0,0
+CMDP,3,0,0,0,0
+CMDP,4,0,0,0,0
+CMDP,5,0,0,0,0
+DDD,1,0,0,0,0
+DDD,2,0,0,0,0
+DDD,3,0,0,0,0
+DDD,4,0,0,0,0
+DDD,5,0,0,0,0

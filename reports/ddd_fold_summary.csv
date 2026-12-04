@@ -1,0 +1,6 @@
+fold_id,train_subjects,test_subjects,train_images,test_images,drowsy_test,non_drowsy_test,subject_overlap
+1,23,5,32966,8827,4426,4401,0
+2,23,5,33360,8433,4741,3692,0
+3,21,7,33615,8178,4147,4031,0
+4,21,7,32936,8857,4837,4020,0
+5,24,4,34295,7498,4197,3301,0
